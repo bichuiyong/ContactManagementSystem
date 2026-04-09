@@ -28,7 +28,7 @@ public class ContactSystemManagement {
                 break;
             }
 
-            System.out.print("Некорректный ввод номера телефона! \nПопробуйте еще раз: ");
+            System.out.print("\nНекорректный ввод номера телефона! \nПопробуйте еще раз: ");
         }
 
         return phoneNumber;
@@ -47,17 +47,17 @@ public class ContactSystemManagement {
         }
     }
 
-    private boolean checkDuplicateData(String checkName) {
-        for (String name : contactsName) {
+    private boolean checkDuplicateData(String data, String[] array) {
+        for (String name : array) {
             if (name == null) {
                 continue;
 
-            } else if (name.equalsIgnoreCase(checkName)) {
-                return false;
+            } else if (name.equalsIgnoreCase(data)) {
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 
     private boolean checkAvailableSpace() {
@@ -71,19 +71,25 @@ public class ContactSystemManagement {
 
     private void addNewContact(Scanner scanner) {
         if (!checkAvailableSpace()) {
-            System.out.println("Книга контактов переполнена!");
+            System.out.println("\nКнига контактов переполнена!\n");
             return;
         }
 
         System.out.print("\nВведите имя контакта: ");
         String name = readDataFromUser(scanner);
 
-        if (!checkDuplicateData(name)) {
-            System.out.println("Контакт с таким именем уже существует!");
+        if (checkDuplicateData(name, contactsName)) {
+            System.out.println("\nКонтакт с таким именем уже существует! Контакт не сохранен...\n");
             return;
         }
 
         String phoneNumber = enterValidPhoneNumber(scanner);
+
+        if (checkDuplicateData(phoneNumber, contactsNumber)) {
+            System.out.println("\nКонтакт с таким номером телефона уже существует! Контакт не сохранен...\n");
+            return;
+        }
+
         saveNewContact(name, phoneNumber);
         System.out.println("\nКонтакт успешно сохранен... \n");
     }
@@ -104,31 +110,61 @@ public class ContactSystemManagement {
     }
 
     private void searchContactByName(Scanner scanner) {
-        int indexOfFoundName = -1;
-
         System.out.print("\nВведите имя контакта: ");
         String searchName = readDataFromUser(scanner);
 
-        for (int i = 0; i < contactsName.length; i++) {
-            if (contactsName[i] == null) {
+        int indexOfFoundName = searchingData(searchName, contactsName);
+
+        if (indexOfFoundName == -1) {
+            System.out.println("\nКонтакт удален...\n");
+            return;
+        }
+
+        System.out.printf("\nНайден контакт: %s -- %s\n", contactsName[indexOfFoundName], contactsNumber[indexOfFoundName]);
+    }
+
+    private void deleteContactByName(Scanner scanner) {
+        System.out.print("\nВведите имя контакта: ");
+        String searchName = readDataFromUser(scanner);
+
+        int indexOfFoundName = searchingData(searchName, contactsName);
+
+        if (indexOfFoundName == -1) {
+            System.out.println("\nКонтакт удален...\n");
+            return;
+        }
+
+        for (int i = indexOfFoundName; i < contactsName.length; i++) {
+            if (i == contactsName.length - 1) {
+
+                contactsName[i] = null;
+                contactsNumber[i] = null;
+                System.out.println("\nКонтакт удален...\n");
+
+                return;
+            }
+
+            contactsName[i] = contactsName[i+1];
+            contactsNumber[i] = contactsNumber[i+1];
+        }
+
+        System.out.println("\nКонтакт удален...\n");
+    }
+
+    private int searchingData(String searchData, String[] array) {
+        int indexOfFoundName = -1;
+
+        for (int i = 0; i < array.length; i++) {
+            if (array[i] == null) {
                 continue;
 
-            } else if (contactsName[i].equalsIgnoreCase(searchName)) {
+            } else if (array[i].equalsIgnoreCase(searchData)) {
                 indexOfFoundName = i;
                 break;
             }
         }
 
-        if (indexOfFoundName == -1) {
-            System.out.println("Контакт не найден...");
-
-        } else {
-            System.out.printf("Найден контакт: %s -- %s%n", contactsName[indexOfFoundName], contactsNumber[indexOfFoundName]);
-        }
-    }
-
-    private void deleteContactByName() {
-
+        return indexOfFoundName;
     }
 
     public void menu(Scanner scanner) {
@@ -155,9 +191,10 @@ public class ContactSystemManagement {
                 searchContactByName(scanner);
 
             } else if (choice.equals("4")) {
-                deleteContactByName();
+                deleteContactByName(scanner);
 
             } else if (choice.equals("5")) {
+                scanner.close();
                 exit = true;
 
             } else {
@@ -166,6 +203,4 @@ public class ContactSystemManagement {
             }
         }
     }
-
-
 }
